@@ -68,43 +68,54 @@ function detectType(content) {
 function gitCommit(msg) {
   try {
     execSync('git add .', { cwd: __dirname, stdio: 'ignore' });
-    execSync(`git commit -m "${msg}"`, { cwd: __dirname, stdio: 'ignore' });
-    return true;
+    execSync('git commit -m ' + JSON.stringify(msg), { cwd: __dirname, stdio: 'ignore' });
+    return { success: true };
   } catch (e) {
-    return false;
+    return { success: false, error: e.message };
   }
 }
 
 function gitPull() {
   try {
+    const status = execSync('git status --porcelain', { cwd: __dirname, encoding: 'utf-8' });
+    const hadChanges = status.trim().length > 0;
+    if (hadChanges) {
+      execSync('git stash', { cwd: __dirname, stdio: 'ignore' });
+    }
     execSync('git pull --rebase', { cwd: __dirname, stdio: 'ignore' });
-    return true;
+    if (hadChanges) {
+      execSync('git stash pop', { cwd: __dirname, stdio: 'ignore' });
+    }
+    return { success: true };
   } catch (e) {
-    return false;
+    return { success: false, error: e.message };
   }
 }
 
 function gitPush() {
   try {
     execSync('git push', { cwd: __dirname, stdio: 'ignore' });
-    return true;
+    return { success: true };
   } catch (e) {
-    return false;
+    return { success: false, error: e.message };
   }
 }
 
 function gitSync() {
   try {
-    execSync('git pull --rebase', { cwd: __dirname, stdio: 'ignore' });
+    // 1. Stage and commit local changes first (clean working tree needed for rebase)
     execSync('git add .', { cwd: __dirname, stdio: 'ignore' });
     const status = execSync('git status --porcelain', { cwd: __dirname, encoding: 'utf-8' });
     if (status.trim()) {
-      execSync(`git commit -m "sync ${getToday()}"`, { cwd: __dirname, stdio: 'ignore' });
-      execSync('git push', { cwd: __dirname, stdio: 'ignore' });
+      execSync('git commit -m ' + JSON.stringify('sync ' + getToday()), { cwd: __dirname, stdio: 'ignore' });
     }
-    return true;
+    // 2. Pull with rebase (now safe — working tree is clean)
+    execSync('git pull --rebase', { cwd: __dirname, stdio: 'ignore' });
+    // 3. Always push — local commits (including rebased ones) need to reach remote
+    execSync('git push', { cwd: __dirname, stdio: 'ignore' });
+    return { success: true };
   } catch (e) {
-    return false;
+    return { success: false, error: e.message };
   }
 }
 
@@ -115,7 +126,7 @@ function printMessages(messages) {
     if (!grouped[date]) grouped[date] = [];
     grouped[date].push(msg);
   });
-  
+
   Object.keys(grouped).sort().reverse().forEach(date => {
     console.log(`\n━━━ ${date} ━━━`);
     grouped[date].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)).forEach(msg => {
@@ -143,20 +154,36 @@ if (cmd === 'send') {
     timestamp: new Date().toISOString()
   };
   addMessage(message);
-  gitCommit('new message');
-  console.log('✓ Message sent');
-} 
+  const result = gitCommit('new message');
+  if (result.success) {
+    console.log('✓ Message sent');
+  } else {
+    console.log('✓ Message saved locally (git commit failed: ' + result.error + ')');
+  }
+}
 else if (cmd === 'pull') {
-  gitPull();
-  console.log('✓ Pulled latest');
+  const result = gitPull();
+  if (result.success) {
+    console.log('✓ Pulled latest');
+  } else {
+    console.error('✗ Pull failed: ' + result.error);
+  }
 }
 else if (cmd === 'push') {
-  gitPush();
-  console.log('✓ Pushed changes');
+  const result = gitPush();
+  if (result.success) {
+    console.log('✓ Pushed changes');
+  } else {
+    console.error('✗ Push failed: ' + result.error);
+  }
 }
 else if (cmd === 'sync') {
-  gitSync();
-  console.log('✓ Synced');
+  const result = gitSync();
+  if (result.success) {
+    console.log('✓ Synced');
+  } else {
+    console.error('✗ Sync failed: ' + result.error);
+  }
 }
 else if (cmd === 'ls') {
   const messages = readAllMessages();

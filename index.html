@@ -297,27 +297,40 @@
           return;
         }
         
+        function escapeHtml(str) {
+          const div = document.createElement('div');
+          div.textContent = str;
+          return div.innerHTML;
+        }
+
         const grouped = {};
         data.messages.forEach(msg => {
           const date = msg.timestamp.split('T')[0];
           if (!grouped[date]) grouped[date] = [];
           grouped[date].push(msg);
         });
-        
+
         let html = '';
         Object.keys(grouped).sort().reverse().forEach(date => {
-          html += `<div class="day-header">${date}</div>`;
+          html += `<div class="day-header">${escapeHtml(date)}</div>`;
           grouped[date].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)).forEach(msg => {
             const time = new Date(msg.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            const safeContent = escapeHtml(msg.content);
+            let contentHtml;
+            if (msg.type === 'link') {
+              contentHtml = `<a href="${safeContent}" target="_blank" rel="noopener">${safeContent}</a>`;
+            } else {
+              contentHtml = safeContent;
+            }
             html += `
               <div class="message">
-                <div class="message-header">[${msg.author.toUpperCase()}] ${time} :: ${msg.type}</div>
-                <div class="message-content ${msg.type}">${msg.type === 'link' ? `<a href="${msg.content}" target="_blank">${msg.content}</a>` : msg.content}</div>
+                <div class="message-header">[${escapeHtml(msg.author.toUpperCase())}] ${time} :: ${escapeHtml(msg.type)}</div>
+                <div class="message-content ${escapeHtml(msg.type)}">${contentHtml}</div>
               </div>
             `;
           });
         });
-        
+
         timeline.innerHTML = html;
         
         if (data.lastSync) {
