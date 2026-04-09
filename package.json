@@ -1,0 +1,10 @@
+{
+  "name": "colinks",
+  "version": "1.0.0",
+  "description": "Git-based messaging between cofounders",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoLinks</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Courier New', Courier, monospace;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    header {
+      border-bottom: 2px solid #fff;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      font-size: 24px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+    
+    .status {
+      font-size: 12px;
+      margin-top: 10px;
+      opacity: 0.7;
+    }
+    
+    .sync-bar {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    button {
+      background: #000;
+      color: #fff;
+      border: 2px solid #fff;
+      padding: 10px 20px;
+      font-family: inherit;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+    
+    button:hover {
+      background: #fff;
+      color: #000;
+    }
+    
+    .input-area {
+      border: 2px solid #fff;
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      background: #000;
+      color: #fff;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 0;
+      outline: none;
+    }
+    
+    input[type="text"]::placeholder {
+      color: #666;
+    }
+    
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    input[type="file"] {
+      display: none;
+    }
+    
+    .file-btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border: 2px solid #fff;
+      cursor: pointer;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    
+    .file-btn:hover {
+      background: #fff;
+      color: #000;
+    }
+    
+    .file-btn.has-file {
+      background: #fff;
+      color: #000;
+    }
+    
+    .timeline {
+      border-top: 2px solid #fff;
+      padding-top: 30px;
+    }
+    
+    .day-header {
+      font-size: 12px;
+      letter-spacing: 2px;
+      margin: 30px 0 20px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #333;
+    }
+    
+    .message {
+      padding: 15px 0;
+      border-bottom: 1px solid #222;
+    }
+    
+    .message-header {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+    
+    .message-content {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    
+    .message-content a {
+      color: #fff;
+      text-decoration: underline;
+    }
+    
+    .message-content.link {
+      color: #0f0;
+    }
+    
+    .message-content.file {
+      color: #ff0;
+    }
+    
+    .message-content.code {
+      color: #0ff;
+    }
+    
+    .empty {
+      text-align: center;
+      padding: 50px;
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+    
+    #fileName {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CoLinks_</h1>
+      <div class="status">
+        <span id="connectionStatus">Connected</span> |
+        <span id="lastSync">Last sync: --</span> |
+        <span id="userLabel">vishnu</span>
+      </div>
+    </header>
+    
+    <div class="sync-bar">
+      <button id="syncBtn">[ SYNC ]</button>
+      <button id="pullBtn">[ PULL ]</button>
+      <button id="pushBtn">[ PUSH ]</button>
+    </div>
+    
+    <div class="input-area">
+      <input type="text" id="messageInput" placeholder="Type message... (links detected automatically)" autocomplete="off">
+      <div class="input-row">
+        <label class="file-btn" id="fileBtn" for="fileInput">
+          [+ FILE]
+        </label>
+        <input type="file" id="fileInput">
+        <button id="sendBtn">[ SEND ]</button>
+      </div>
+      <div id="fileName"></div>
+    </div>
+    
+    <div class="timeline" id="timeline">
+      <div class="loading">Loading messages...</div>
+    </div>
+  </div>
+  
+  <script>
+    const USER = 'vishnu';
+    const API_BASE = '';
+    
+    let selectedFile = null;
+    
+    const messageInput = document.getElementById('messageInput');
+    const fileInput = document.getElementById('fileInput');
+    const fileBtn = document.getElementById('fileBtn');
+    const fileName = document.getElementById('fileName');
+    const sendBtn = document.getElementById('sendBtn');
+    const syncBtn = document.getElementById('syncBtn');
+    const pullBtn = document.getElementById('pullBtn');
+    const pushBtn = document.getElementById('pushBtn');
+    const timeline = document.getElementById('timeline');
+    const lastSyncEl = document.getElementById('lastSync');
+    
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        selectedFile = e.target.files[0];
+        fileBtn.textContent = '[ ' + selectedFile.name + ' ]';
+        fileBtn.classList.add('has-file');
+      }
+    });
+    
+    function detectType(content) {
+      const urlPattern = /^(https?:\/\/[^\s]+)$/;
+      if (urlPattern.test(content.trim())) return 'link';
+      if (content.includes('```') || content.includes('function') || content.includes('const ') || content.includes('let ')) return 'code';
+      return 'text';
+    }
+    
+    async function sendMessage() {
+      const content = messageInput.value.trim();
+      if (!content && !selectedFile) return;
+      
+      const message = {
+        id: crypto.randomUUID(),
+        type: selectedFile ? 'file' : detectType(content),
+        content: selectedFile ? selectedFile.name : content,
+        filePath: selectedFile ? selectedFile.name : null,
+        timestamp: new Date().toISOString()
+      };
+      
+      try {
+        const formData = new FormData();
+        formData.append('message', JSON.stringify(message));
+        if (selectedFile) {
+          formData.append('file', selectedFile);
+        }
+        
+        const res = await fetch('/api/send', {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (res.ok) {
+          messageInput.value = '';
+          selectedFile = null;
+          fileBtn.textContent = '[ + FILE ]';
+          fileBtn.classList.remove('has-file');
+          loadMessages();
+        }
+      } catch (err) {
+        console.error('Send error:', err);
+      }
+    }
+    
+    sendBtn.addEventListener('click', sendMessage);
+    messageInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+    
+    async function loadMessages() {
+      try {
+        const res = await fetch('/api/messages');
+        const data = await res.json();
+        
+        if (data.messages.length === 0) {
+          timeline.innerHTML = '<div class="empty">No messages yet. Start the conversation.</div>';
+          return;
+        }
+        
+        const grouped = {};
+        data.messages.forEach(msg => {
+          const date = msg.timestamp.split('T')[0];
+          if (!grouped[date]) grouped[date] = [];
+          grouped[date].push(msg);
+        });
+        
+        let html = '';
+        Object.keys(grouped).sort().reverse().forEach(date => {
+          html += `<div class="day-header">${date}</div>`;
+          grouped[date].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)).forEach(msg => {
+            const time = new Date(msg.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            html += `
+              <div class="message">
+                <div class="message-header">[${msg.author.toUpperCase()}] ${time} :: ${msg.type}</div>
+                <div class="message-content ${msg.type}">${msg.type === 'link' ? `<a href="${msg.content}" target="_blank">${msg.content}</a>` : msg.content}</div>
+              </div>
+            `;
+          });
+        });
+        
+        timeline.innerHTML = html;
+        
+        if (data.lastSync) {
+          lastSyncEl.textContent = `Last sync: ${data.lastSync}`;
+        }
+      } catch (err) {
+        timeline.innerHTML = '<div class="empty">Error loading messages</div>';
+      }
+    }
+    
+    async function sync() {
+      syncBtn.textContent = '[ SYNCING... ]';
+      try {
+        const res = await fetch('/api/sync', { method: 'POST' });
+        const data = await res.json();
+        lastSyncEl.textContent = `Last sync: ${data.timestamp}`;
+        loadMessages();
+      } catch (err) {
+        console.error('Sync error:', err);
+      }
+      syncBtn.textContent = '[ SYNC ]';
+    }
+    
+    async function pull() {
+      pullBtn.textContent = '[ PULLING... ]';
+      try {
+        await fetch('/api/pull', { method: 'POST' });
+        loadMessages();
+      } catch (err) {
+        console.error('Pull error:', err);
+      }
+      pullBtn.textContent = '[ PULL ]';
+    }
+    
+    async function push() {
+      pushBtn.textContent = '[ PUSHING... ]';
+      try {
+        await fetch('/api/push', { method: 'POST' });
+      } catch (err) {
+        console.error('Push error:', err);
+      }
+      pushBtn.textContent = '[ PUSH ]';
+    }
+    
+    syncBtn.addEventListener('click', sync);
+    pullBtn.addEventListener('click', pull);
+    pushBtn.addEventListener('click', push);
+    
+    loadMessages();
+  </script>
+</body>
+</html>
