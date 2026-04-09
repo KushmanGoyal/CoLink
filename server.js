@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const { execSync, exec } = require('child_process');
 
-const USER = 'vishnu';
-const COFOUNDER = 'kushman';
+const USER = process.env.COLINKS_USER || 'vishnu';
+const USERS = ['vishnu', 'kushman'];
 
 function getToday() {
   return new Date().toISOString().split('T')[0];
@@ -27,7 +27,7 @@ function getAttachmentsDir(user) {
 function readAllMessages() {
   const messages = [];
   
-  [USER, COFOUNDER].forEach(user => {
+  USERS.forEach(user => {
     const userDir = path.join(__dirname, `${user}-messages`);
     if (!fs.existsSync(userDir)) return;
     

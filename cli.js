@@ -4,8 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const USER = 'vishnu';
-const COFOUNDER = 'kushman';
+const USER = process.env.COLINKS_USER || 'vishnu';
+const USERS = ['vishnu', 'kushman'];
 
 function getToday() {
   return new Date().toISOString().split('T')[0];
@@ -27,7 +27,7 @@ function getAttachmentsDir(user) {
 
 function readAllMessages() {
   const messages = [];
-  [USER, COFOUNDER].forEach(user => {
+  USERS.forEach(user => {
     const userDir = path.join(__dirname, `${user}-messages`);
     if (!fs.existsSync(userDir)) return;
     const days = fs.readdirSync(userDir);
@@ -177,7 +177,7 @@ else if (cmd === 'today') {
 }
 else if (cmd === 'files') {
   const all = [];
-  [USER, COFOUNDER].forEach(user => {
+  USERS.forEach(user => {
     const attachDir = path.join(__dirname, 'attachments', user);
     if (!fs.existsSync(attachDir)) return;
     const days = fs.readdirSync(attachDir);
