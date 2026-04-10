@@ -21,4 +21,5 @@ contextBridge.exposeInMainWorld('colinks', {
   selectFile: () => ipcRenderer.invoke('select-file'),
   savePastedImage: (buffer, mime) => ipcRenderer.invoke('save-pasted-image', buffer, mime),
   openExternal: (url) => ipcRenderer.send('open-external', url),
+  sync: () => ipcRenderer.invoke('sync'),
 });

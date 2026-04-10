@@ -74,6 +74,47 @@ body {
   letter-spacing: 0.3px;
 }
 
+/* ── Sync Button ─────────────────────────────────────────────────────────── */
+.sync-btn {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: no-drag;
+  transition: color 0.15s, background 0.15s;
+}
+
+.sync-btn:hover {
+  color: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.sync-btn:active {
+  transform: scale(0.9);
+}
+
+.sync-btn.syncing svg {
+  animation: spinSync 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.sync-btn.synced {
+  color: #34C759;
+}
+
+@keyframes spinSync {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* ── Messages Area ───────────────────────────────────────────────────────── */
 .messages {
   flex: 1;
@@ -608,5 +649,14 @@ textarea::selection {
 
   .connection-status {
     background: rgba(255, 255, 255, 0.1);
+  }
+
+  .sync-btn {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .sync-btn:hover {
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.08);
   }
 }
