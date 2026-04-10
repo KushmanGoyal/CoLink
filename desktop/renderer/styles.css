@@ -1,0 +1,612 @@
+/* ── Reset & Foundation ───────────────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── App Container ───────────────────────────────────────────────────────── */
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.app.entering {
+  animation: windowEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes windowEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.965) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ── Drag Handle ─────────────────────────────────────────────────────────── */
+.drag-handle {
+  height: 44px;
+  -webkit-app-region: drag;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+}
+
+.handle-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.handle-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.7);
+  letter-spacing: -0.2px;
+}
+
+.handle-shortcut {
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.25);
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.04);
+  letter-spacing: 0.3px;
+}
+
+/* ── Messages Area ───────────────────────────────────────────────────────── */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 16px 12px;
+  -webkit-app-region: no-drag;
+  scroll-behavior: smooth;
+}
+
+.messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.messages::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 3px;
+}
+
+.messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── Empty State ─────────────────────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeIn 0.5s 0.2s both;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.empty-icon {
+  color: rgba(0, 0, 0, 0.2);
+  margin-bottom: 4px;
+}
+
+.empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.35);
+  letter-spacing: -0.2px;
+}
+
+.empty-subtitle {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.22);
+}
+
+.empty-state.hidden {
+  display: none;
+}
+
+/* ── Day Separator ───────────────────────────────────────────────────────── */
+.day-separator {
+  text-align: center;
+  padding: 14px 0 8px;
+}
+
+.day-separator span {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.3);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+/* ── Message Rows ────────────────────────────────────────────────────────── */
+.message-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 2px;
+}
+
+.message-row.self {
+  align-items: flex-end;
+}
+
+.message-row.other {
+  align-items: flex-start;
+}
+
+.message-row.gap-before {
+  margin-top: 8px;
+}
+
+/* ── Message Bubbles ─────────────────────────────────────────────────────── */
+.message-bubble {
+  max-width: 82%;
+  padding: 7px 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  letter-spacing: -0.1px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  position: relative;
+  animation: bubbleIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Self (blue) bubbles */
+.message-row.self .message-bubble {
+  background: #007AFF;
+  color: white;
+  border-radius: 18px 18px 4px 18px;
+}
+
+.message-row.self .message-bubble a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Consecutive self bubbles */
+.message-row.self + .message-row.self .message-bubble {
+  border-radius: 18px 4px 4px 18px;
+}
+
+.message-row.self:last-child .message-bubble,
+.message-row.self + .message-row.other ~ .message-row.self .message-bubble {
+  border-radius: 18px 4px 18px 18px;
+}
+
+/* Other (gray) bubbles */
+.message-row.other .message-bubble {
+  background: rgba(0, 0, 0, 0.06);
+  color: rgba(0, 0, 0, 0.85);
+  border-radius: 18px 18px 18px 4px;
+}
+
+.message-row.other .message-bubble a {
+  color: #007AFF;
+  text-decoration: none;
+}
+
+.message-row.other .message-bubble a:hover {
+  text-decoration: underline;
+}
+
+/* Consecutive other bubbles */
+.message-row.other + .message-row.other .message-bubble {
+  border-radius: 4px 18px 18px 4px;
+}
+
+/* ── Message Timestamps ──────────────────────────────────────────────────── */
+.message-time {
+  font-size: 10px;
+  color: rgba(0, 0, 0, 0.22);
+  padding: 1px 14px 0;
+  opacity: 0;
+  max-height: 0;
+  transition: opacity 0.15s, max-height 0.15s;
+  overflow: hidden;
+}
+
+.message-row:hover .message-time {
+  opacity: 1;
+  max-height: 20px;
+}
+
+/* ── File Attachment in Message ───────────────────────────────────────────── */
+.message-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.message-row.self .message-file {
+  background: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.message-row.other .message-file {
+  background: rgba(0, 0, 0, 0.06);
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.message-file-icon {
+  flex-shrink: 0;
+}
+
+/* ── Compose Area ────────────────────────────────────────────────────────── */
+.compose {
+  padding: 6px 12px 12px;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+
+.drop-zone {
+  background: rgba(0, 0, 0, 0.035);
+  border-radius: 22px;
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  overflow: hidden;
+}
+
+.drop-zone.drag-over {
+  border-color: rgba(0, 122, 255, 0.5);
+  background: rgba(0, 122, 255, 0.04);
+}
+
+.compose-row {
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 4px 4px 6px;
+  gap: 2px;
+}
+
+textarea {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+  color: rgba(0, 0, 0, 0.85);
+  max-height: 120px;
+  padding: 7px 6px;
+  letter-spacing: -0.1px;
+}
+
+textarea::placeholder {
+  color: rgba(0, 0, 0, 0.28);
+  transition: opacity 0.2s;
+}
+
+textarea:focus::placeholder {
+  opacity: 0.5;
+}
+
+textarea::selection {
+  background: rgba(0, 122, 255, 0.25);
+}
+
+/* ── Attach Button ───────────────────────────────────────────────────────── */
+.attach-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.15s, background 0.15s;
+  -webkit-app-region: no-drag;
+}
+
+.attach-btn:hover {
+  color: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.attach-btn:active {
+  transform: scale(0.92);
+}
+
+/* ── Send Button ─────────────────────────────────────────────────────────── */
+.send-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #007AFF;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              opacity 0.15s,
+              background 0.15s;
+  -webkit-app-region: no-drag;
+  opacity: 0.45;
+}
+
+.send-btn.active {
+  opacity: 1;
+}
+
+.send-btn:hover {
+  background: #0069D9;
+}
+
+.send-btn:active {
+  transform: scale(0.82);
+}
+
+.send-btn.sending {
+  animation: sendWhoosh 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes sendWhoosh {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.7); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ── File Badge ──────────────────────────────────────────────────────────── */
+.file-badge {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  margin: 6px 8px 0;
+  background: rgba(0, 122, 255, 0.08);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #007AFF;
+  animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.file-badge.visible {
+  display: flex;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.file-badge-icon {
+  flex-shrink: 0;
+  color: #007AFF;
+}
+
+.file-badge-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  max-width: 280px;
+}
+
+.file-badge-remove {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 122, 255, 0.12);
+  color: #007AFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.file-badge-remove:hover {
+  background: rgba(0, 122, 255, 0.22);
+}
+
+/* ── Author Label ────────────────────────────────────────────────────────── */
+.message-author {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.4);
+  padding: 0 14px;
+  margin-bottom: 2px;
+  letter-spacing: -0.1px;
+}
+
+/* ── Loading Indicator ───────────────────────────────────────────────────── */
+.connection-status {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.1);
+  transition: background 0.3s;
+  z-index: 10;
+  -webkit-app-region: no-drag;
+}
+
+.connection-status.connected {
+  background: #34C759;
+}
+
+.connection-status.error {
+  background: #FF3B30;
+}
+
+/* ── Utility ─────────────────────────────────────────────────────────────── */
+.select-text {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ── Dark Mode Support (auto) ────────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  .app {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .drag-handle {
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .handle-title {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .handle-shortcut {
+    color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .empty-icon {
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  .empty-title {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .empty-subtitle {
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  .day-separator span {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .message-row.other .message-bubble {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .message-row.other .message-bubble a {
+    color: #64B5F6;
+  }
+
+  .message-time {
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  .message-author {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .message-row.other .message-file {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .drop-zone {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  textarea {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  textarea::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  textarea::selection {
+    background: rgba(0, 122, 255, 0.4);
+  }
+
+  .attach-btn {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .attach-btn:hover {
+    color: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .messages::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .messages::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .file-badge {
+    background: rgba(0, 122, 255, 0.15);
+  }
+
+  .file-badge-remove {
+    background: rgba(0, 122, 255, 0.2);
+  }
+
+  .file-badge-remove:hover {
+    background: rgba(0, 122, 255, 0.3);
+  }
+
+  .connection-status {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
