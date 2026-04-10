@@ -1,0 +1,13 @@
+{
+  "name": "cofounder-chat-desktop",
+  "version": "1.0.0",
+  "description": "Apple-inspired menubar chat app for cofounders",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "COLINKS_USER=kushman electron ."
+  },
+  "dependencies": {
+    "electron": "^35.0.0"
+  }
+}
