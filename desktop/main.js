@@ -238,6 +238,22 @@ ipcMain.handle('select-file', async () => {
   return result.filePaths[0];
 });
 
+ipcMain.handle('sync', async () => {
+  return new Promise((resolve) => {
+    const req = http.request(`${API_BASE}/api/sync`, { method: 'POST' }, (res) => {
+      let data = '';
+      res.on('data', (chunk) => (data += chunk));
+      res.on('end', () => {
+        try { resolve(JSON.parse(data)); } catch { resolve({ success: true }); }
+        // Refresh messages after sync
+        setTimeout(pollMessages, 500);
+      });
+    });
+    req.on('error', () => resolve({ success: false }));
+    req.end();
+  });
+});
+
 ipcMain.handle('send-message', async (_, { content, type, filePath }) => {
   return new Promise((resolve) => {
     const message = {

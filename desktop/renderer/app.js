@@ -204,6 +204,26 @@ async function send() {
 
 sendBtn.addEventListener('click', send);
 
+// ── Sync Button ──────────────────────────────────────────────────────────────
+const syncBtn = document.getElementById('syncBtn');
+let isSyncing = false;
+
+syncBtn.addEventListener('click', async () => {
+  if (isSyncing) return;
+  isSyncing = true;
+  syncBtn.classList.add('syncing');
+  syncBtn.classList.remove('synced');
+
+  await window.colinks.sync();
+
+  syncBtn.classList.remove('syncing');
+  syncBtn.classList.add('synced');
+  isSyncing = false;
+
+  // Reset green checkmark after 2s
+  setTimeout(() => syncBtn.classList.remove('synced'), 2000);
+});
+
 // ── Type Detection ───────────────────────────────────────────────────────────
 function detectType(content) {
   if (!content) return 'text';
