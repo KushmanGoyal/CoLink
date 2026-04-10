@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoLinks</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+
+    <!-- Drag handle for frameless window -->
+    <div class="drag-handle">
+      <div class="handle-content">
+        <span class="handle-title">CoLinks</span>
+        <span class="handle-shortcut">⌘⇧K</span>
+      </div>
+    </div>
+
+    <!-- Messages area -->
+    <div class="messages" id="messages">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <path d="M12 8C8.68 8 6 10.68 6 14v14c0 3.32 2.68 6 6 6h3l5 7 5-7h3c3.32 0 6-2.68 6-6V14c0-3.32-2.68-6-6-6H12z" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.3"/>
+            <circle cx="18" cy="21" r="1.5" fill="currentColor" opacity="0.3"/>
+            <circle cx="24" cy="21" r="1.5" fill="currentColor" opacity="0.3"/>
+            <circle cx="30" cy="21" r="1.5" fill="currentColor" opacity="0.3"/>
+          </svg>
+        </div>
+        <p class="empty-title">No messages yet</p>
+        <p class="empty-subtitle">Start a conversation with your cofounder</p>
+      </div>
+    </div>
+
+    <!-- Compose area -->
+    <div class="compose">
+      <div class="drop-zone" id="dropZone">
+        <div class="file-badge" id="fileBadge">
+          <svg class="file-badge-icon" width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M9 1H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6L9 1z" stroke="currentColor" stroke-width="1.2" fill="none"/>
+            <path d="M9 1v5h5" stroke="currentColor" stroke-width="1.2" fill="none"/>
+          </svg>
+          <span class="file-badge-name" id="fileBadgeName"></span>
+          <button class="file-badge-remove" id="fileBadgeRemove" title="Remove">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="compose-row">
+          <button class="attach-btn" id="attachBtn" title="Attach file (drag & drop also works)">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <path d="M17.5 9.58l-8.13 8.13a4.17 4.17 0 0 1-5.9-5.9L11.6 3.67a2.78 2.78 0 0 1 3.93 3.93l-8.12 8.13a1.39 1.39 0 0 1-1.97-1.97l7.5-7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <textarea id="input" placeholder="Message..." rows="1"></textarea>
+          <button class="send-btn" id="sendBtn" title="Send message">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 12V4M4 7l4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
